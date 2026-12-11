@@ -79,3 +79,32 @@ handle changes over a real school year. These are single-seed comparisons.
 
 - Cortez, P. (2008). [Student Performance](https://doi.org/10.24432/C5TG7T).
   UCI Machine Learning Repository.
+
+### Synthetic reinforcement learning example
+
+Run `python -m student_project.rl_support`. This separate teaching simulation
+uses hand-set transition probabilities, with no empirical estimate of tutoring
+effects. The original prediction experiments still use the full dataset.
+
+An episode lasts four weeks and starts with two students, one high risk and one
+moderate risk, with two support sessions available. The state tracks time,
+remaining budget, and both risk levels. Each week the policy can wait or use a
+session on one eligible student. Risk can fall one level per week. In high-risk
+states, the probability of progress is 0.15 without support and 0.40 with it.
+At moderate risk the probabilities are 0.25 and 0.85. Ready is absorbing.
+A support session costs 0.10 reward and each student who is ready at the end
+earns one reward unit.
+
+Tabular Q-learning trains on 40,000 episodes with seed 42, learning rate 0.05,
+undiscounted return, and epsilon decreasing from 0.25 toward 0.05. All policies
+use the same 10,000 separate evaluation draws generated with seed 2026.
+
+| Policy | Mean reward | Mean ready students | Mean sessions |
+| --- | ---: | ---: | ---: |
+| No support | 0.862 | 0.862 | 0.000 |
+| Highest risk first | 0.972 | 1.172 | 2.000 |
+| Q-learning | 1.227 | 1.361 | 1.350 |
+
+The learned policy waits in the opening state. In this synthetic environment,
+it can reserve scarce sessions for states where support produces more
+progress. These local rewards have no leaderboard interpretation.
