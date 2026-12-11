@@ -54,11 +54,11 @@ def select_features(gb, X_train, y_train, X_eval, fraction):
     return reduced.predict_proba(evaluation)[:, 1], names
 
 
-def evaluate_holdout(X, y):
+def evaluate_holdout(X, y, seed=42):
     train, holdout, y_train, y_holdout = train_test_split(
-        X, y, test_size=0.30, random_state=42, stratify=y,
+        X, y, test_size=0.30, random_state=seed, stratify=y,
     )
-    folds = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+    folds = StratifiedKFold(n_splits=5, shuffle=True, random_state=seed)
     fractions = (0.25, 0.50, 0.75)
     selection_scores = {fraction: [] for fraction in fractions}
     out_of_fold = np.empty((len(train), 3))
@@ -89,9 +89,9 @@ def evaluate_holdout(X, y):
     return results, cv_f1, selected_fraction, feature_count, names
 
 
-def evaluate_stream(X, y):
+def evaluate_stream(X, y, seed=42):
     base, stream, y_base, y_stream = train_test_split(
-        X, y, train_size=0.30, random_state=42, stratify=y,
+        X, y, train_size=0.30, random_state=seed, stratify=y,
     )
     gb = train_gb_pipeline(base, y_base)
     preprocessor = gb.named_steps["preprocessor"]
@@ -102,7 +102,7 @@ def evaluate_stream(X, y):
     frozen_probabilities = online.predict_proba(stream_encoded)[:, 1]
     gb_probabilities = gb.predict_proba(stream)[:, 1]
     updated_probabilities = np.empty(len(stream))
-    batches = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+    batches = StratifiedKFold(n_splits=5, shuffle=True, random_state=seed)
     batch_results = []
     for batch_number, (_, batch) in enumerate(batches.split(stream, y_stream), start=1):
         encoded = stream_encoded[batch]

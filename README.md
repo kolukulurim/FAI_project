@@ -108,3 +108,23 @@ use the same 10,000 separate evaluation draws generated with seed 2026.
 The learned policy waits in the opening state. In this synthetic environment,
 it can reserve scarce sessions for states where support produces more
 progress. These local rewards have no leaderboard interpretation.
+
+### Repeated runs and sensitivity checks
+
+Run `python -m student_project.robustness` from the project root. Seeds 42–51
+repeat both the stratified prediction holdout and the simulated stream. Feature
+selection and stacking are re-fit using only the training portion of each
+split. The script prints descriptive means, sample standard deviations and
+paired win counts. Splits reuse the same 395 students, so wins are descriptive.
+
+For the synthetic MDP, the sensitivity check varies budget, support cost and
+the probability of progress with support. It compares retrained policies on
+10,000 matched evaluation episodes per scenario and tests the frozen nominal
+policy under cost and transition shifts at its original budget. Holding out
+evaluation draws prevents training episodes from entering the results.
+
+The [official CS5100 challenge](https://cs5100-rl-server.vercel.app/instructions)
+uses a different cohort environment. An official run requires a standalone
+Python Agent, valid resource levels within the round budget, and a student ID
+submission on the correct track. See the course brief for the score thresholds.
+The results in this repository are local and do not claim leaderboard credit.
