@@ -22,3 +22,60 @@ pip install -r requirements.txt
 ```bash
 pytest tests/test_phase1_public.py
 ```
+
+## Phase 2 experiments
+
+From the repository root, run `python -m student_project.phase2` in an
+environment with the dependencies from `requirements.txt`. The runner uses all
+395 rows in `datasets/student-mat.csv`. It predicts whether the final grade is
+below 10 and excludes all three grade columns from the predictors.
+
+### Feature selection and stacking
+
+The 30% stratified holdout uses seed 42. Within the remaining 70%, five stratified
+folds select the encoded feature fraction by mean F1 and produce out-of-fold base
+predictions for the stacker. Preprocessing, feature importance ranking, and base
+models are fitted independently within each fold. The stacker's logistic
+regression uses three probability inputs from Gradient Boosting, the scratch
+Random Forest, and logistic regression. For the holdout, base models and the
+feature ranking are refit using all training rows.
+
+| Holdout model | F1 | ROC-AUC |
+| --- | ---: | ---: |
+| Gradient Boosting | 0.424 | 0.679 |
+| Scratch Random Forest | 0.400 | 0.686 |
+| Logistic Regression | 0.406 | 0.643 |
+| Reduced Gradient Boosting | 0.508 | 0.677 |
+| Stacked ensemble | 0.364 | 0.686 |
+
+Retaining 25% of encoded features gave the highest mean cross-validation F1
+(0.465, compared with 0.418 at 50% and 0.433 at 75%). On the holdout, the
+14-feature Gradient Boosting model gained 0.084 F1 with a 0.002 drop in
+ROC-AUC. The stack's ROC-AUC rounded to the same value as the scratch forest,
+while its F1 fell below all three base learners. This run shows no clear gain
+from stacking.
+
+### Online learning
+
+A separate seeded simulation starts with 118 labeled rows and distributes the
+rest across five stratified batches. The encoder is fitted on the initial rows.
+Before each update, the online logistic-loss SGD model predicts the current
+batch. Its frozen comparator starts from the same fitted SGD model and receives
+zero batch updates. Frozen Gradient Boosting is a comparison against the Phase 1
+approach. Aggregate metrics pool predictions made before each batch update.
+
+| Stream model | F1 | ROC-AUC |
+| --- | ---: | ---: |
+| Frozen Gradient Boosting | 0.434 | 0.669 |
+| Frozen SGD | 0.000 | 0.503 |
+| Online SGD | 0.358 | 0.534 |
+
+Updating SGD improved its F1 in four of five batches over frozen SGD. Frozen
+Gradient Boosting still scored higher overall. The batches are simulated from a
+randomized static dataset, so the results do not establish how the models would
+handle changes over a real school year. These are single-seed comparisons.
+
+### References
+
+- Cortez, P. (2008). [Student Performance](https://doi.org/10.24432/C5TG7T).
+  UCI Machine Learning Repository.
